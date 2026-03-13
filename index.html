@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Plánovač improv workshopu</title>
+  <style>
+    :root{
+      --bg:#ffffff;
+      --text:#0b0b0b;
+      --muted:#3a3a3a;
+      --blue:#1e40af;
+      --red:#b91c1c;
+      --brown:#6b3f2a;
+      --card:#ffffff;
+      --border:#e6e6e6;
+      --shadow: 0 10px 30px rgba(0,0,0,.08);
+      --radius: 18px;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Liberation Sans", sans-serif;
+      background: radial-gradient(1200px 600px at 15% -10%, rgba(30,64,175,.10), transparent 55%),
+                  radial-gradient(900px 500px at 95% 0%, rgba(185,28,28,.10), transparent 50%),
+                  var(--bg);
+      color:var(--text);
+    }
+    header{
+      padding: 28px 18px 10px;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .title{
+      display:flex; align-items:flex-end; gap:12px; flex-wrap:wrap;
+    }
+    h1{
+      margin:0;
+      font-size: clamp(22px, 3vw, 34px);
+      letter-spacing:-0.02em;
+    }
+    .subtitle{
+      margin: 8px 0 0;
+      color: var(--muted);
+      max-width: 70ch;
+      line-height: 1.45;
+    }
+    main{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 10px 18px 50px;
+    }
+    .panel{
+      background: rgba(255,255,255,.85);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      backdrop-filter: blur(6px);
+    }
+    .row{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: end;
+    }
+    @media (max-width: 720px){
+      .row{ grid-template-columns: 1fr; }
+    }
+    label{
+      display:block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    select, button{
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+    }
+    button{
+      cursor:pointer;
+      border: 0;
+      background: linear-gradient(135deg, var(--blue), var(--red));
+      color: #fff;
+      font-weight: 650;
+      letter-spacing: .01em;
+      box-shadow: 0 10px 20px rgba(30,64,175,.15);
+      transition: transform .06s ease, filter .2s ease;
+    }
+    button:active{ transform: translateY(1px); }
+    button.secondary{
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: none;
+      font-weight: 600;
+    }
+    button.secondary:hover{ filter: brightness(.98); }
+
+    .meta{
+      display:flex;
+      justify-content: space-between;
+      align-items:center;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      color: var(--muted);
+      font-size: 14px;
+      flex-wrap:wrap;
+    }
+    .badges{
+      display:flex; gap:8px; flex-wrap:wrap;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      white-space:nowrap;
+    }
+    .dot{
+      width:9px; height:9px;
+      border-radius: 999px;
+      display:inline-block;
+      background: var(--brown);
+    }
+    .dot.warm{ background: var(--brown); }
+    .dot.light{ background: var(--blue); }
+    .dot.hard{ background: var(--red); }
+
+    .grid{
+      margin-top: 14px;
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .card{
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--card);
+      box-shadow: 0 8px 18px rgba(0,0,0,.05);
+      padding: 12px 12px 10px;
+      display:flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .card h3{
+      margin:0 0 6px;
+      font-size: 16px;
+      line-height: 1.25;
+    }
+    .card .small{
+      color: var(--muted);
+      font-size: 13px;
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      flex-wrap:wrap;
+    }
+    .actions{
+      display:flex;
+      gap: 8px;
+      align-items:center;
+    }
+    .actions button{
+      width:auto;
+      padding: 9px 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      box-shadow: none;
+    }
+    .actions button.secondary{
+      padding: 9px 10px;
+    }
+
