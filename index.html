@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Plánovač improv workshopu (45 min)</title>
+  <title>Plánovač improv workshopu</title>
   <style>
     :root{
       --bg:#ffffff;
@@ -64,13 +64,24 @@
     @media (max-width: 720px){
       .row{ grid-template-columns: 1fr; }
     }
-    button{
+    label{
+      display:block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    select, button{
       width: 100%;
       padding: 11px 12px;
       border-radius: 14px;
-      border: 0;
+      border: 1px solid var(--border);
       font-size: 15px;
+      background: #fff;
+      color: var(--text);
+    }
+    button{
       cursor: pointer;
+      border: 0;
       background: linear-gradient(135deg, var(--blue), var(--red));
       color: #fff;
       font-weight: 650;
@@ -86,6 +97,7 @@
       box-shadow: none;
       font-weight: 600;
     }
+
     .meta{
       display:flex;
       justify-content: space-between;
@@ -134,6 +146,7 @@
     .card .small{ color: var(--muted); font-size: 13px; display:flex; align-items:center; gap: 10px; flex-wrap:wrap; }
     .actions{ display:flex; gap: 8px; align-items:center; }
     .actions button{ width:auto; padding: 9px 10px; border-radius: 12px; font-size: 13px; box-shadow: none; }
+
     .note{ font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
 
     dialog{
@@ -182,8 +195,8 @@
   <header>
     <h1>Plánovač programu improvizačního workshopu</h1>
     <p class="subtitle">
-      MVP verze: <strong>fixně 45 minut</strong> (rozcvička + lehké + těžké + lehké).
-      Klikni na <strong>Generovat</strong> pro novou kombinaci. U každé hry můžeš dát <strong>Změnit</strong>.
+      Vyber délku, klikni na <strong>Generovat</strong> a dostaneš harmonogram podle pevného rozložení kategorií.
+      U každé hry můžeš kliknout na <strong>Změnit</strong>.
     </p>
   </header>
 
@@ -191,16 +204,25 @@
     <section class="panel" aria-label="Ovládání">
       <div class="row">
         <div>
-          <div class="badges" aria-label="Legenda kategorií" style="margin-top:2px;">
+          <label for="duration">Délka workshopu</label>
+          <select id="duration">
+            <option value="45" selected>45 minut</option>
+            <option value="60">1 hodina</option>
+            <option value="120">2 hodiny</option>
+          </select>
+
+          <div class="badges" aria-label="Legenda kategorií" style="margin-top:12px;">
             <span class="badge"><span class="dot warm"></span> rozcvička (5 min)</span>
             <span class="badge"><span class="dot light"></span> lehké (10 min)</span>
-            <span class="badge"><span class="dot hard"></span> těžké (20 min)</span>
-            <span class="badge">Celkem: 45 min</span>
+            <span class="badge"><span class="dot.hard dot hard"></span> těžké (20 min)</span>
+            <span class="badge" id="totalBadgeTop">Celkem: 45 min</span>
           </div>
+
           <div class="note">
-            Délky jsou pevné podle kategorie, takže „Změnit“ nikdy nerozbije čas.
+            Délky jsou pevné podle kategorie. „Změnit“ nikdy nerozbije celkový čas.
           </div>
         </div>
+
         <div>
           <button id="generate">Generovat workshop</button>
           <div style="height:8px"></div>
@@ -213,7 +235,8 @@
       <div class="meta" style="border-top:0; padding-top:0; margin-top:0;">
         <div id="summary"><strong>Harmonogram</strong></div>
         <div class="badges">
-          <span class="badge" id="totalBadge">Celkem: 45 min</span>
+          <span class="badge" id="totalBadgeBottom">Celkem: 45 min</span>
+          <span class="badge" id="recipeBadge">Rozložení: —</span>
         </div>
       </div>
 
@@ -238,7 +261,7 @@
   </dialog>
 
   <script>
-    // ===== Data: tady upravuješ seznam her (jen name + category) =====
+    // ===== Data: seznam her (jen name + category) =====
     const GAMES = [
       { name: "Asociace v kruhu", category: "rozcvička" },
       { name: "Hajasa", category: "rozcvička" },
@@ -262,8 +285,18 @@
       { name: "Dům a zahrada", category: "těžké" }
     ];
 
-    const MINUTES = { rozcvička: 5, "lehké": 10, "těžké": 20 };
-    const TOTAL = 45;
+    // pevné délky kategorií
+    const MINUTES = { "rozcvička": 5, "lehké": 10, "těžké": 20 };
+
+    // ===== Recepty: přesně podle tvého zadání =====
+    const RECIPES = {
+      45:  ["rozcvička", "lehké", "těžké", "lehké"],
+      60:  ["rozcvička", "rozcvička", "lehké", "lehké", "těžké", "lehké"],
+      120: ["rozcvička", "rozcvička",
+            "lehké", "lehké", "lehké", "lehké",
+            "těžké", "těžké", "těžké",
+            "lehké"]
+    };
 
     const $ = (s) => document.querySelector(s);
 
@@ -292,31 +325,47 @@
       return GAMES.filter(g => g.category === cat);
     }
 
+    // vybere náhodnou hru v kategorii, snaží se neopakovat dokud může
     function pickRandom(cat, usedNames){
-      const pool = byCategory(cat).filter(g => !usedNames.has(g.name));
-      const src = pool.length ? pool : byCategory(cat); // allow repeats if needed
-      if(!src.length) return null;
+      const all = byCategory(cat);
+      if(!all.length) return null;
+
+      const pool = all.filter(g => !usedNames.has(g.name));
+      const src = pool.length ? pool : all; // když dojdou, povolíme opakování
       const g = src[Math.floor(Math.random() * src.length)];
       usedNames.add(g.name);
       return { name: g.name, category: g.category, minutes: MINUTES[g.category] };
     }
 
-    // ==== Plan: always 45 min ====
-    // warmup (5) + light (10) + hard (20) + light (10)
-    let plan = [];
-
-    function generatePlan(){
-      const used = new Set();
-      const p = [];
-      p.push(pickRandom("rozcvička", used));
-      p.push(pickRandom("lehké", used));
-      p.push(pickRandom("těžké", used));
-      p.push(pickRandom("lehké", used));
-      plan = p.filter(Boolean);
-      render();
+    function computeTotalFromRecipe(recipe){
+      return recipe.reduce((sum, cat) => sum + (MINUTES[cat] || 0), 0);
     }
 
-    function render(){
+    function formatRecipe(recipe){
+      // udělá hezký text "rozcvička×2, lehké×3, těžké×1"
+      const counts = recipe.reduce((acc, cat) => (acc[cat] = (acc[cat]||0)+1, acc), {});
+      const order = ["rozcvička","lehké","těžké"];
+      return order
+        .filter(k => counts[k])
+        .map(k => `${k}×${counts[k]}`)
+        .join(", ");
+    }
+
+    // ==== Plan ====
+    let plan = [];
+    let currentDuration = 45;
+
+    function generatePlan(){
+      currentDuration = parseInt($("#duration").value, 10);
+      const recipe = RECIPES[currentDuration];
+      const used = new Set();
+      const p = recipe.map(cat => pickRandom(cat, used)).filter(Boolean);
+
+      plan = p;
+      render(recipe);
+    }
+
+    function render(recipe){
       const container = $("#schedule");
       container.innerHTML = "";
 
@@ -341,8 +390,12 @@
         container.appendChild(el);
       });
 
-      $("#totalBadge").textContent = `Celkem: ${TOTAL} min`;
-      $("#summary").innerHTML = `<strong>Harmonogram</strong> (fixně ${TOTAL} min)`;
+      const total = computeTotalFromRecipe(recipe);
+      $("#totalBadgeTop").textContent = `Celkem: ${total} min`;
+      $("#totalBadgeBottom").textContent = `Celkem: ${total} min`;
+      $("#recipeBadge").textContent = `Rozložení: ${formatRecipe(recipe)}`;
+      $("#summary").innerHTML = `<strong>Harmonogram</strong> (${currentDuration === 120 ? "2 hodiny" : currentDuration + " min"})`;
+
       $("#result").classList.remove("hidden");
 
       container.querySelectorAll("button[data-action='swap']").forEach(btn => {
@@ -381,7 +434,9 @@
           opt.querySelector("button").addEventListener("click", () => {
             plan[swapIndex] = { name: g.name, category: g.category, minutes: MINUTES[g.category] };
             closeSwapDialog();
-            render();
+            // recipe se nemění, takže jen překreslíme
+            const recipe = RECIPES[currentDuration];
+            render(recipe);
           });
           dialogBody.appendChild(opt);
         });
@@ -403,8 +458,9 @@
     // ==== Buttons ====
     $("#generate").addEventListener("click", generatePlan);
     $("#regen").addEventListener("click", generatePlan);
+    $("#duration").addEventListener("change", generatePlan);
 
-    // initial render
+    // initial
     generatePlan();
   </script>
 </body>
