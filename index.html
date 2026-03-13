@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Plánovač improv workshopu</title>
+  <title>Plánovač improv workshopu (45 min)</title>
   <style>
     :root{
       --bg:#ffffff;
@@ -31,9 +31,6 @@
       max-width: 980px;
       margin: 0 auto;
     }
-    .title{
-      display:flex; align-items:flex-end; gap:12px; flex-wrap:wrap;
-    }
     h1{
       margin:0;
       font-size: clamp(22px, 3vw, 34px);
@@ -42,7 +39,7 @@
     .subtitle{
       margin: 8px 0 0;
       color: var(--muted);
-      max-width: 70ch;
+      max-width: 75ch;
       line-height: 1.45;
     }
     main{
@@ -67,24 +64,13 @@
     @media (max-width: 720px){
       .row{ grid-template-columns: 1fr; }
     }
-    label{
-      display:block;
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-    select, button{
+    button{
       width: 100%;
       padding: 11px 12px;
       border-radius: 14px;
-      border: 1px solid var(--border);
-      font-size: 15px;
-      background: #fff;
-      color: var(--text);
-    }
-    button{
-      cursor:pointer;
       border: 0;
+      font-size: 15px;
+      cursor: pointer;
       background: linear-gradient(135deg, var(--blue), var(--red));
       color: #fff;
       font-weight: 650;
@@ -100,8 +86,6 @@
       box-shadow: none;
       font-weight: 600;
     }
-    button.secondary:hover{ filter: brightness(.98); }
-
     .meta{
       display:flex;
       justify-content: space-between;
@@ -114,9 +98,7 @@
       font-size: 14px;
       flex-wrap:wrap;
     }
-    .badges{
-      display:flex; gap:8px; flex-wrap:wrap;
-    }
+    .badges{ display:flex; gap:8px; flex-wrap:wrap; }
     .badge{
       display:inline-flex;
       align-items:center;
@@ -129,22 +111,14 @@
       color: var(--text);
       white-space:nowrap;
     }
-    .dot{
-      width:9px; height:9px;
-      border-radius: 999px;
-      display:inline-block;
-      background: var(--brown);
-    }
+    .dot{ width:9px; height:9px; border-radius: 999px; display:inline-block; }
     .dot.warm{ background: var(--brown); }
     .dot.light{ background: var(--blue); }
     .dot.hard{ background: var(--red); }
 
-    .grid{
-      margin-top: 14px;
-      display:grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
+    .hidden{ display:none; }
+    .grid{ margin-top: 14px; display:grid; grid-template-columns: 1fr; gap: 10px; }
+
     .card{
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -156,38 +130,12 @@
       align-items: flex-start;
       gap: 12px;
     }
-    .card h3{
-      margin:0 0 6px;
-      font-size: 16px;
-      line-height: 1.25;
-    }
-    .card .small{
-      color: var(--muted);
-      font-size: 13px;
-      display:flex;
-      align-items:center;
-      gap: 10px;
-      flex-wrap:wrap;
-    }
-    .actions{
-      display:flex;
-      gap: 8px;
-      align-items:center;
-    }
-    .actions button{
-      width:auto;
-      padding: 9px 10px;
-      border-radius: 12px;
-      font-size: 13px;
-      box-shadow: none;
-    }
-    .actions button.secondary{
-      padding: 9px 10px;
-    }
+    .card h3{ margin:0 0 6px; font-size: 16px; line-height: 1.25; }
+    .card .small{ color: var(--muted); font-size: 13px; display:flex; align-items:center; gap: 10px; flex-wrap:wrap; }
+    .actions{ display:flex; gap: 8px; align-items:center; }
+    .actions button{ width:auto; padding: 9px 10px; border-radius: 12px; font-size: 13px; box-shadow: none; }
+    .note{ font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
 
-    .hidden{ display:none; }
-
-    /* Dialog */
     dialog{
       border: 0;
       border-radius: 20px;
@@ -195,37 +143,15 @@
       width: min(720px, calc(100% - 24px));
       box-shadow: 0 30px 80px rgba(0,0,0,.25);
     }
-    dialog::backdrop{
-      background: rgba(0,0,0,.45);
-      backdrop-filter: blur(2px);
-    }
-    .dialog-inner{
-      padding: 16px;
-      border: 1px solid var(--border);
-      background: #fff;
-      border-radius: 20px;
-    }
+    dialog::backdrop{ background: rgba(0,0,0,.45); backdrop-filter: blur(2px); }
+    .dialog-inner{ padding: 16px; border: 1px solid var(--border); background: #fff; border-radius: 20px; }
     .dialog-head{
-      display:flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 12px;
+      display:flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 12px;
     }
-    .dialog-head h2{
-      margin:0;
-      font-size: 16px;
-    }
-    .list{
-      display:grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    @media (max-width: 720px){
-      .list{ grid-template-columns: 1fr; }
-    }
+    .dialog-head h2{ margin:0; font-size: 16px; }
+    .list{ display:grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 720px){ .list{ grid-template-columns: 1fr; } }
     .opt{
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -250,86 +176,55 @@
       color: var(--muted);
       font-size: 12px;
     }
-    .note{
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 8px;
-      line-height: 1.4;
-    }
-    .kbd{
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-      border: 1px solid var(--border);
-      background:#fff;
-      border-radius: 10px;
-      padding: 2px 8px;
-      color: var(--text);
-      font-size: 12px;
-    }
   </style>
 </head>
 <body>
   <header>
-    <div class="title">
-      <h1>Plánovač programu improvizačního workshopu</h1>
-    </div>
+    <h1>Plánovač programu improvizačního workshopu</h1>
     <p class="subtitle">
-      Vyber délku, klikni na <strong>Generovat</strong> a dostaneš harmonogram složený z rozcviček, lehkých a těžkých cvičení.
-      U každé hry můžeš kliknout na <strong>Změnit</strong> a vyměnit ji za jinou ve stejné kategorii.
+      MVP verze: <strong>fixně 45 minut</strong> (rozcvička + lehké + těžké + lehké).
+      Klikni na <strong>Generovat</strong> pro novou kombinaci. U každé hry můžeš dát <strong>Změnit</strong>.
     </p>
   </header>
 
   <main>
-    <section class="panel" aria-label="Nastavení workshopu">
+    <section class="panel" aria-label="Ovládání">
       <div class="row">
         <div>
-          <label for="duration">Délka workshopu</label>
-          <select id="duration">
-            <option value="30">30 minut</option>
-            <option value="60" selected>60 minut</option>
-            <option value="120">2 hodiny</option>
-          </select>
+          <div class="badges" aria-label="Legenda kategorií" style="margin-top:2px;">
+            <span class="badge"><span class="dot warm"></span> rozcvička (5 min)</span>
+            <span class="badge"><span class="dot light"></span> lehké (10 min)</span>
+            <span class="badge"><span class="dot hard"></span> těžké (20 min)</span>
+            <span class="badge">Celkem: 45 min</span>
+          </div>
+          <div class="note">
+            Délky jsou pevné podle kategorie, takže „Změnit“ nikdy nerozbije čas.
+          </div>
         </div>
         <div>
-          <label>&nbsp;</label>
           <button id="generate">Generovat workshop</button>
+          <div style="height:8px"></div>
+          <button class="secondary" id="regen">Generovat znovu</button>
         </div>
       </div>
-
-      <div class="meta">
-        <div class="badges" aria-label="Legenda kategorií">
-          <span class="badge"><span class="dot warm"></span> rozcvička (5 min)</span>
-          <span class="badge"><span class="dot light"></span> lehké (10 min)</span>
-          <span class="badge"><span class="dot hard"></span> těžké (20 min)</span>
-        </div>
-        <div>
-          <button class="secondary" id="regen" title="Vygeneruje jinou kombinaci se stejným nastavením">Generovat znovu</button>
-        </div>
-      </div>
-
-      <p class="note">
-        Pozn.: Délka se bere z kategorie (v datech her se čas neřeší). Pro 30 min dává rozcvičku 10 min, pro 60/120 min rozcvičku 15 min.
-      </p>
     </section>
 
     <section id="result" class="panel hidden" style="margin-top:14px;" aria-label="Výsledek">
       <div class="meta" style="border-top:0; padding-top:0; margin-top:0;">
         <div id="summary"><strong>Harmonogram</strong></div>
         <div class="badges">
-          <span class="badge" id="totalBadge">Celkem: 0 min</span>
-          <span class="badge" id="diffBadge">Zbývá: 0 min</span>
+          <span class="badge" id="totalBadge">Celkem: 45 min</span>
         </div>
       </div>
 
       <div class="grid" id="schedule"></div>
 
-      <p class="note">
-        Tip: Klávesa <span class="kbd">Esc</span> zavře okno pro změnu cvičení.
-      </p>
+      <p class="note">Tip: <strong>Esc</strong> zavře okno pro změnu cvičení.</p>
     </section>
   </main>
 
   <footer>
-    MVP verze: jednoduchá jednostránka bez fotek, připravená pro GitHub Pages.
+    Jednostránkový MVP bez buildu – ideální pro GitHub Pages.
   </footer>
 
   <dialog id="swapDialog" aria-label="Změnit cvičení">
@@ -343,16 +238,13 @@
   </dialog>
 
   <script>
-    // ====== Data: stačí upravovat tady (name + category) ======
-    // Časy jsou pevně podle kategorie.
-    const GAMES_RAW = [
-      // rozcvička
+    // ===== Data: tady upravuješ seznam her (jen name + category) =====
+    const GAMES = [
       { name: "Asociace v kruhu", category: "rozcvička" },
       { name: "Hajasa", category: "rozcvička" },
       { name: "Nože", category: "rozcvička" },
       { name: "Pane, co to děláte?", category: "rozcvička" },
 
-      // lehké
       { name: "Párty", category: "lehké" },
       { name: "Abeceda jak", category: "lehké" },
       { name: "1000 způsobů jak", category: "lehké" },
@@ -362,7 +254,6 @@
       { name: "Ruce", category: "lehké" },
       { name: "Nejnudnější scénka", category: "lehké" },
 
-      // těžké
       { name: "3 stádia lásky", category: "těžké" },
       { name: "Tap-out", category: "těžké" },
       { name: "Toaster", category: "těžké" },
@@ -371,19 +262,15 @@
       { name: "Dům a zahrada", category: "těžké" }
     ];
 
-    const DURATION_BY_CATEGORY = {
-      "rozcvička": 5,
-      "lehké": 10,
-      "těžké": 20
-    };
+    const MINUTES = { rozcvička: 5, "lehké": 10, "těžké": 20 };
+    const TOTAL = 45;
 
-    // ====== Helpers ======
-    const $ = (sel) => document.querySelector(sel);
+    const $ = (s) => document.querySelector(s);
 
-    function dotClass(category){
-      if(category === "rozcvička") return "warm";
-      if(category === "lehké") return "light";
-      return "hard";
+    function escapeHtml(str){
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+      }[m]));
     }
 
     function shuffle(arr){
@@ -395,99 +282,45 @@
       return a;
     }
 
-    function pickRandomFrom(list, excludeNames = new Set()){
-      const candidates = list.filter(g => !excludeNames.has(g.name));
-      if(candidates.length === 0) return null;
-      return candidates[Math.floor(Math.random() * candidates.length)];
+    function dotClass(category){
+      if(category === "rozcvička") return "warm";
+      if(category === "lehké") return "light";
+      return "hard";
     }
 
-    function groupByCategory(games){
-      return games.reduce((acc, g) => {
-        (acc[g.category] ||= []).push(g);
-        return acc;
-      }, {});
+    function byCategory(cat){
+      return GAMES.filter(g => g.category === cat);
     }
 
-    const GAMES_BY_CAT = groupByCategory(GAMES_RAW);
+    function pickRandom(cat, usedNames){
+      const pool = byCategory(cat).filter(g => !usedNames.has(g.name));
+      const src = pool.length ? pool : byCategory(cat); // allow repeats if needed
+      if(!src.length) return null;
+      const g = src[Math.floor(Math.random() * src.length)];
+      usedNames.add(g.name);
+      return { name: g.name, category: g.category, minutes: MINUTES[g.category] };
+    }
 
-    // ====== Schedule generation ======
-    // Strategy:
-    // - Warmup = 10 min for 30, else 15 min (built from 5-min warmups)
-    // - Then fill remainder with blocks:
-    //   - if remaining >= 40: [lehké, těžké, lehké] => 40
-    //   - else if remaining >= 30: [těžké, lehké] => 30
-    //   - else if remaining >= 20: [lehké, lehké] => 20
-    //   - else if remaining >= 10: [lehké] => 10
-    //   - else: leftover shown as "rezerva" (shouldn't happen with chosen durations)
-    function buildPlan(totalMinutes){
-      const warmupTarget = (totalMinutes <= 30) ? 10 : 15;
-      const plan = [];
+    // ==== Plan: always 45 min ====
+    // warmup (5) + light (10) + hard (20) + light (10)
+    let plan = [];
 
-      // Warmup games
-      const warmupsNeeded = Math.floor(warmupTarget / DURATION_BY_CATEGORY["rozcvička"]);
+    function generatePlan(){
       const used = new Set();
-      for(let i=0; i<warmupsNeeded; i++){
-        let g = pickRandomFrom(GAMES_BY_CAT["rozcvička"] || [], used);
-        if(!g){
-          // allow repeats if not enough
-          const any = (GAMES_BY_CAT["rozcvička"] || [])[0];
-          if(any) g = any;
-        }
-        if(g){
-          used.add(g.name);
-          plan.push({
-            name: g.name,
-            category: g.category,
-            minutes: DURATION_BY_CATEGORY[g.category]
-          });
-        }
-      }
-
-      let remaining = totalMinutes - plan.reduce((s, x) => s + x.minutes, 0);
-
-      const addOne = (category) => {
-        let g = pickRandomFrom(GAMES_BY_CAT[category] || [], used);
-        if(!g){
-          const any = (GAMES_BY_CAT[category] || [])[0];
-          if(any) g = any; // allow repeat
-        }
-        if(g){
-          used.add(g.name);
-          plan.push({ name: g.name, category: g.category, minutes: DURATION_BY_CATEGORY[g.category] });
-          remaining -= DURATION_BY_CATEGORY[category];
-        }
-      };
-
-      while(remaining >= 40){
-        addOne("lehké");
-        addOne("těžké");
-        addOne("lehké");
-      }
-      if(remaining >= 30){
-        addOne("těžké");
-        addOne("lehké");
-      }
-      if(remaining >= 20){
-        addOne("lehké");
-        addOne("lehké");
-      } else if(remaining >= 10){
-        addOne("lehké");
-      }
-
-      // After all adds, remaining should be 0 in typical cases.
-      return { plan, remaining };
+      const p = [];
+      p.push(pickRandom("rozcvička", used));
+      p.push(pickRandom("lehké", used));
+      p.push(pickRandom("těžké", used));
+      p.push(pickRandom("lehké", used));
+      plan = p.filter(Boolean);
+      render();
     }
-
-    // ====== Rendering ======
-    let currentTotal = 60;
-    let currentPlan = [];
-    let currentRemaining = 0;
 
     function render(){
       const container = $("#schedule");
       container.innerHTML = "";
 
-      currentPlan.forEach((item, idx) => {
+      plan.forEach((item, idx) => {
         const el = document.createElement("div");
         el.className = "card";
         el.innerHTML = `
@@ -508,62 +341,45 @@
         container.appendChild(el);
       });
 
-      const totalUsed = currentPlan.reduce((s,x)=>s+x.minutes,0);
-      $("#totalBadge").textContent = `Celkem: ${totalUsed} min`;
-      const diff = currentTotal - totalUsed;
-      $("#diffBadge").textContent = (diff >= 0) ? `Zbývá: ${diff} min` : `Přesah: ${Math.abs(diff)} min`;
-
-      $("#summary").innerHTML = `<strong>Harmonogram</strong> (délka workshopu: ${currentTotal} min)`;
+      $("#totalBadge").textContent = `Celkem: ${TOTAL} min`;
+      $("#summary").innerHTML = `<strong>Harmonogram</strong> (fixně ${TOTAL} min)`;
       $("#result").classList.remove("hidden");
 
-      // bind actions
       container.querySelectorAll("button[data-action='swap']").forEach(btn => {
-        btn.addEventListener("click", () => openSwapDialog(parseInt(btn.dataset.index,10)));
+        btn.addEventListener("click", () => openSwapDialog(parseInt(btn.dataset.index, 10)));
       });
     }
 
-    function escapeHtml(str){
-      return String(str).replace(/[&<>"']/g, (m) => ({
-        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
-      }[m]));
-    }
-
-    // ====== Swap dialog ======
+    // ==== Swap dialog ====
     const dialog = $("#swapDialog");
     const dialogBody = $("#dialogBody");
     let swapIndex = null;
 
     function openSwapDialog(index){
       swapIndex = index;
-      const item = currentPlan[index];
-      $("#egory})`;
+      const current = plan[index];
+      $("#dialogTitle").textContent = `Změnit: ${current.name} (${current.category})`;
 
-      const options = (GAMES_BY_CAT[item.category] || [])
-        .filter(g => g.name !== item.name);
-
+      const options = shuffle(byCategory(current.category).filter(g => g.name !== current.name));
       dialogBody.innerHTML = "";
 
-      if(options.length === 0){
+      if(!options.length){
         dialogBody.innerHTML = `<div style="color:#555;">V této kategorii nejsou žádné jiné hry.</div>`;
       } else {
-        shuffle(options).forEach(g => {
+        options.forEach(g => {
           const opt = document.createElement("div");
           opt.className = "opt";
           opt.innerHTML = `
             <div>
               <strong>${escapeHtml(g.name)}</strong>
               <div style="font-size:12px;color:#666;margin-top:3px;">
-                ${escapeHtml(item.category)} • ${DURATION_BY_CATEGORY[item.category]} min
+                ${escapeHtml(g.category)} • ${MINUTES[g.category]} min
               </div>
             </div>
-            <button data-name="${escapeHtml(g.name)}">Vybrat</button>
+            <button>Vybrat</button>
           `;
           opt.querySelector("button").addEventListener("click", () => {
-            currentPlan[swapIndex] = {
-              name: g.name,
-              category: item.category,
-              minutes: DURATION_BY_CATEGORY[item.category]
-            };
+            plan[swapIndex] = { name: g.name, category: g.category, minutes: MINUTES[g.category] };
             closeSwapDialog();
             render();
           });
@@ -572,7 +388,7 @@
       }
 
       if(typeof dialog.showModal === "function") dialog.showModal();
-      else dialog.setAttribute("open", "open"); // fallback
+      else dialog.setAttribute("open", "open");
     }
 
     function closeSwapDialog(){
@@ -582,36 +398,14 @@
     }
 
     $("#closeDialog").addEventListener("click", closeSwapDialog);
-    dialog.addEventListener("click", (e) => {
-      // click outside inner box closes
-      const rect = dialog.getBoundingClientRect();
-      const isInDialog = (
-        rect.top <= e.clientY && e.clientY <= rect.top + rect.height &&
-        rect.left <= e.clientX && e.clientX <= rect.left + rect.width
-      );
-      // the above is always true for dialog area; we only close if click on backdrop area:
-      // simplest: close if clicked directly on dialog (not on inner)
-      if(e.target === dialog) closeSwapDialog();
-    });
+    dialog.addEventListener("click", (e) => { if(e.target === dialog) closeSwapDialog(); });
 
-    // ====== Generate / Regenerate ======
-    function generate(){
-      currentTotal = parseInt($("#duration").value, 10);
-      const { plan, remaining } = buildPlan(currentTotal);
-      currentPlan = plan;
-      currentRemaining = remaining;
-      render();
-    }
+    // ==== Buttons ====
+    $("#generate").addEventListener("click", generatePlan);
+    $("#regen").addEventListener("click", generatePlan);
 
-    $("#generate").addEventListener("click", generate);
-    $("#regen").addEventListener("click", () => {
-      // keep same duration, new random
-      if(!$("#result").classList.contains("hidden")) generate();
-      else generate();
-    });
-
-    // initial
-    generate();
+    // initial render
+    generatePlan();
   </script>
 </body>
 </html>
